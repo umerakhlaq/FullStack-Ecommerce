@@ -39,6 +39,7 @@ export default function AdminDashboard() {
         mutationFn: (id) => api.delete(`/products/deleteProduct/${id}`),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['my-products'] });
+            toast.success("Product successfully deleted.");
         },
     });
 
@@ -46,7 +47,7 @@ export default function AdminDashboard() {
         mutationFn: ({ id, status }) => api.patch(`/admin/orders/${id}/status`, { status }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-sales'] });
-            toast.success("Order status updated in the scrolls.");
+            toast.success("Order status updated.");
         },
     });
 
@@ -54,18 +55,28 @@ export default function AdminDashboard() {
         try {
             await orderStatusMutation.mutateAsync({ id, status });
         } catch (err) {
-            alert(err.response?.data?.message || "Status update failed.");
+            toast.error(err.response?.data?.message || "Status update failed.");
         }
     };
 
-    const handleDelete = async (id) => {
-        if (window.confirm("Are you sure you want to permanently remove this masterpiece from the archive?")) {
-            try {
-                await deleteMutation.mutateAsync(id);
-            } catch (err) {
-                alert(err.response?.data?.message || "Failed to remove the piece.");
-            }
-        }
+    const handleDelete = (id) => {
+        toast((t) => (
+            <div className="flex flex-col gap-3 max-w-sm">
+                <p className="font-bold text-slate-800 text-sm">Delete Product?</p>
+                <p className="text-xs text-slate-500">Are you sure you want to permanently delete this product? This action cannot be undone.</p>
+                <div className="flex gap-2 justify-end mt-2">
+                    <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => toast.dismiss(t.id)}>Cancel</Button>
+                    <Button size="sm" className="h-8 text-xs bg-red-500 hover:bg-red-600 text-white" onClick={async () => {
+                        toast.dismiss(t.id);
+                        try {
+                            await deleteMutation.mutateAsync(id);
+                        } catch (err) {
+                            toast.error(err.response?.data?.message || "Failed to delete product.");
+                        }
+                    }}>Yes, Delete</Button>
+                </div>
+            </div>
+        ), { duration: Infinity, id: `delete-${id}` });
     };
 
     const filteredProducts = myProducts?.filter(p =>

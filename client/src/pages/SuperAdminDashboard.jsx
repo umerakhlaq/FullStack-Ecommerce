@@ -56,7 +56,7 @@ export default function SuperAdminDashboard() {
         mutationFn: (id) => api.delete(`/admin/users/${id}`),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-            toast.success("User removed from the guild.");
+            toast.success("User deleted successfully.");
         },
     });
 
@@ -64,7 +64,7 @@ export default function SuperAdminDashboard() {
         mutationFn: ({ id, data }) => api.patch(`/admin/users/${id}`, data),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-users'] });
-            toast.success("Record updated in the archives.");
+            toast.success("User updated successfully.");
             setEditingUser(null);
         },
     });
@@ -73,7 +73,7 @@ export default function SuperAdminDashboard() {
         mutationFn: (id) => api.delete(`/products/deleteProduct/${id}`),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-products'] });
-            toast.success("Artifact purged from the vault.");
+            toast.success("Product deleted successfully.");
         },
     });
 
@@ -81,18 +81,28 @@ export default function SuperAdminDashboard() {
         mutationFn: ({ id, status }) => api.patch(`/admin/orders/${id}/status`, { status }),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['admin-orders'] });
-            toast.success("Order phase transitioned.");
+            toast.success("Order status updated.");
         },
     });
 
-    const handleUserDelete = async (id) => {
-        if (window.confirm("Permanently banish this user from the marketplace? Their records will be archived but active access revoked.")) {
-            try {
-                await userDeleteMutation.mutateAsync(id);
-            } catch (err) {
-                toast.error(err.response?.data?.message || "Banishment failed.");
-            }
-        }
+    const handleUserDelete = (id) => {
+        toast((t) => (
+            <div className="flex flex-col gap-3 max-w-sm">
+                <p className="font-bold text-slate-800 text-sm">Delete User?</p>
+                <p className="text-xs text-slate-500">Are you sure you want to permanently delete this user? Their access will be revoked.</p>
+                <div className="flex gap-2 justify-end mt-2">
+                    <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => toast.dismiss(t.id)}>Cancel</Button>
+                    <Button size="sm" className="h-8 text-xs bg-red-500 hover:bg-red-600 text-white" onClick={async () => {
+                        toast.dismiss(t.id);
+                        try {
+                            await userDeleteMutation.mutateAsync(id);
+                        } catch (err) {
+                            toast.error(err.response?.data?.message || "Failed to delete user.");
+                        }
+                    }}>Yes, Delete</Button>
+                </div>
+            </div>
+        ), { duration: Infinity, id: `delete-user-${id}` });
     };
 
     const handleUserUpdate = async (e) => {
@@ -104,18 +114,28 @@ export default function SuperAdminDashboard() {
                 data: { name, email, role, gender, age, about, photoUrl }
             });
         } catch (err) {
-            toast.error(err.response?.data?.message || "Record update failed.");
+            toast.error(err.response?.data?.message || "Failed to update user.");
         }
     };
 
-    const handleProductDelete = async (id) => {
-        if (window.confirm("As a Super Admin, you are about to permanently purge this item from the global vault. Proceed?")) {
-            try {
-                await productDeleteMutation.mutateAsync(id);
-            } catch (err) {
-                toast.error(err.response?.data?.message || "Purge failed.");
-            }
-        }
+    const handleProductDelete = (id) => {
+        toast((t) => (
+            <div className="flex flex-col gap-3 max-w-sm">
+                <p className="font-bold text-slate-800 text-sm">Delete Product?</p>
+                <p className="text-xs text-slate-500">Are you sure you want to permanently delete this product? This action cannot be undone.</p>
+                <div className="flex gap-2 justify-end mt-2">
+                    <Button variant="outline" size="sm" className="h-8 text-xs" onClick={() => toast.dismiss(t.id)}>Cancel</Button>
+                    <Button size="sm" className="h-8 text-xs bg-red-500 hover:bg-red-600 text-white" onClick={async () => {
+                        toast.dismiss(t.id);
+                        try {
+                            await productDeleteMutation.mutateAsync(id);
+                        } catch (err) {
+                            toast.error(err.response?.data?.message || "Failed to delete product.");
+                        }
+                    }}>Yes, Delete</Button>
+                </div>
+            </div>
+        ), { duration: Infinity, id: `delete-product-${id}` });
     };
 
     // Filtering Logic

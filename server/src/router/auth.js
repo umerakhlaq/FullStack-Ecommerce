@@ -37,6 +37,7 @@ authRouter.post("/signup", async (req, res) => {
 authRouter.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
+        console.log("Login attempt for:", email);
         validateLogin(req)
         const user = await User.findOne({ email })
         if (!user) {
@@ -52,7 +53,8 @@ authRouter.post('/login', async (req, res) => {
         })
         res.status(200).json({ message: "User logged in successfully", data: user })
     } catch (error) {
-        res.status(400).json({ message: "Bad Request", error: error.message })
+        console.error("Login Error:", error.message);
+        res.status(400).json({ message: error.message })
     }
 })
 

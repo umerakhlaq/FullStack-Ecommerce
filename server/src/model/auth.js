@@ -43,21 +43,6 @@ const userSchema = new Schema({
     password: {
         type: String,
         required: true,
-
-
-        // 8 characters
-        // 1 uppercase letter
-        // 1 lowercase letter
-        // 1 Number
-        // 1 special character
-
-        validate(value) {
-            if (!validator.isStrongPassword(value)) {
-                throw new Error("Password is not strong enough")
-            }
-        }
-
-
     },
 
     gender: {

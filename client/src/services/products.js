@@ -9,27 +9,27 @@ export const productApi = createApi({
         baseUrl: "http://localhost:5000",
         credentials: 'include'
     }),
-    endpoints: (build)=>({
+    endpoints: (build) => ({
         getProducts: build.query({
-            query: ()=> '/products/getAllProducts'
+            query: () => '/products/getAllProducts'
         }),
-        addProduct : build.mutation({
-            query : (newProduct)=>({
+        addProduct: build.mutation({
+            query: (newProduct) => ({
                 url: '/products/addProduct',
                 method: 'POST',
                 body: newProduct
             })
         }),
         updateProduct: build.mutation({
-            query: ({id, ...updatedFields}) => ({
-                url : `/products/updateProduct/${id}`,
+            query: ({ id, ...updatedFields }) => ({
+                url: `/products/updateProduct/${id}`,
                 method: 'PUT',
                 body: updatedFields
             })
         }),
 
         deleteProduct: build.mutation({
-            query: (id)=>({
+            query: (id) => ({
                 url: `/products/deleteProduct/${id}`,
                 method: 'DELETE'
             })
@@ -37,4 +37,4 @@ export const productApi = createApi({
     })
 })
 
-export const {useGetProductsQuery, useAddProductMutation, useUpdateProductMutation, useDeleteProductMutation} = productApi
+export const { useGetProductsQuery, useAddProductMutation, useUpdateProductMutation, useDeleteProductMutation } = productApi

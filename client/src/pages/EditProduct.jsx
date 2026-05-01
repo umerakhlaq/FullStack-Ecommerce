@@ -14,7 +14,7 @@ const productSchema = z.object({
     description: z.string().min(20, "Description must be at least 20 characters").max(500),
     price: z.coerce.number().min(1, "Price must be at least 1"),
     category: z.string().min(1, "Category is required"),
-    imageUrl: z.string().url("Invalid image URL"),
+    image: z.any().optional(),
 });
 
 export default function EditProduct() {
@@ -23,7 +23,7 @@ export default function EditProduct() {
     const [error, setError] = useState('');
     const [isLoading, setIsLoading] = useState(true);
 
-    const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm({
+    const { register, handleSubmit, reset, watch, formState: { errors, isSubmitting } } = useForm({
         resolver: zodResolver(productSchema),
     });
 
@@ -45,7 +45,17 @@ export default function EditProduct() {
     const onSubmit = async (data) => {
         setError('');
         try {
-            await api.patch(`/products/updateProduct/${id}`, data);
+            const formData = new FormData();
+            formData.append('name', data.name);
+            formData.append('description', data.description);
+            formData.append('price', data.price);
+            formData.append('category', data.category);
+
+            if (data.image && data.image.length > 0) {
+                formData.append('image', data.image[0]);
+            }
+
+            await api.patch(`/products/updateProduct/${id}`, formData);
             navigate('/products');
         } catch (err) {
             console.error(err);
@@ -149,16 +159,22 @@ export default function EditProduct() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Image Presentation (URL)</label>
+                                    <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">New Image Presentation (leave empty to keep current)</label>
+                                    {watch('imageUrl') && (
+                                        <div className="mb-4">
+                                            <p className="text-xs text-slate-400 mb-2">Current Image:</p>
+                                            <img src={watch('imageUrl')} alt="Current" className="w-32 h-32 object-cover rounded-2xl border border-neutral-200" />
+                                        </div>
+                                    )}
                                     <div className="relative">
                                         <ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                                         <Input
-                                            {...register('imageUrl')}
-                                            placeholder="https://studio.digital/shot.jpg"
-                                            className={`pl-11 h-14 rounded-2xl border-neutral-100 bg-neutral-50/50 focus:ring-accent ${errors.imageUrl ? "border-red-500" : ""}`}
+                                            type="file"
+                                            accept="image/*"
+                                            {...register('image')}
+                                            className="pl-11 h-14 rounded-2xl border-neutral-100 bg-neutral-50/50 pt-3 focus:ring-accent"
                                         />
                                     </div>
-                                    {errors.imageUrl && <p className="text-xs text-red-500 font-bold ml-1">{errors.imageUrl.message}</p>}
                                 </div>
                             </div>
 
