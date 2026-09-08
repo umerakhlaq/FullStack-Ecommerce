@@ -14,7 +14,7 @@ dotenv.config();
 const app = express();
 
 app.use(cors({
-    origin: ['http://localhost:5173', 'http://localhost:5174'],
+    origin:'https://backend-ecommerce-tau.vercel.app/' || 'http://localhost:5173',  
     credentials: true
 }));
 
@@ -22,7 +22,7 @@ app.use(express.json());
 app.use(cookieParser());
 
 
-app.use('/products', AuthMiddleware, productRouter);
+app.use('/products', productRouter);
 app.use('/admin', AuthMiddleware, adminRouter);
 app.use('/orders', AuthMiddleware, orderRouter);
 app.use('/auth', authRouter);

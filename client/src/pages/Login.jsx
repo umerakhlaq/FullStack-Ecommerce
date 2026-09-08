@@ -28,17 +28,35 @@ export default function Login() {
 
   const from = location.state?.from?.pathname || "/";
 
-  const onSubmit = async (data) => {
-    setError('');
-    try {
-      const { data: responseData } = await api.post('/auth/login', data);
-      dispatch(setCredentials(responseData.data));
-      navigate(from, { replace: true });
-    } catch (err) {
-      console.error(err);
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+  // const onSubmit = async (data) => {
+  //   setError('');
+  //   try {
+  //     const { data: responseData } = await api.post('/auth/login', data);
+  //     dispatch(setCredentials(responseData.data));
+  //     navigate(from, { replace: true });
+  //   } catch (err) {
+  //     console.error(err);
+  //     setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+  //   }
+  // };
+
+const onSubmit = async (data) => {
+  setError('');
+  try {
+    const { data: responseData } = await api.post('/auth/login', data);
+    
+    // 🔴 Token ko localStorage mein save karo
+    if (responseData.token) {
+      localStorage.setItem('token', responseData.token);
     }
-  };
+
+    dispatch(setCredentials(responseData.data));
+    navigate(from, { replace: true });
+  } catch (err) {
+    console.error(err);
+    setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+  }
+};
 
   return (
     <motion.div
