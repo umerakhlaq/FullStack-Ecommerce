@@ -42,11 +42,11 @@ const { User } = require('../model/auth');
 
 const AuthMiddleware = async (req, res, next) => {
     try {
-        // 1. Pehle Cookie check karo, agar na mile toh Header check karo
         let token = req.cookies?.token;
 
+        // Agar Cookie mein nahi hai toh Header check karo
         if (!token && req.headers.authorization) {
-            token = req.headers.authorization.split(" ")[1]; // "Bearer <token>"
+            token = req.headers.authorization.split(" ")[1];
         }
 
         if (!token) {
@@ -67,6 +67,6 @@ const AuthMiddleware = async (req, res, next) => {
     } catch (error) {
         return res.status(401).send({ message: "Unauthorized", error: error.message });
     }
-}
+};
 
 module.exports = { AuthMiddleware };
